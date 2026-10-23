@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "myloveou-infra-media"
-version = "0.1.4"
-description = "infra ?????? / ?? / ?? CLI??????????"
+version = "0.1.5"
+description = "infra 图片放大 / 修复 / 锐化 CLI，调用本地超分工具。"
 requires-python = ">=3.11"
 dependencies = [
-    "myloveou-infra-core==0.1.4",
+    "myloveou-infra-core==0.1.5",
 ]
 
 [project.scripts]
