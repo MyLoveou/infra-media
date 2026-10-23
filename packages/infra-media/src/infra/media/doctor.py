@@ -38,7 +38,6 @@ def run_doctor(config: MediaConfig, *, strict: bool = False) -> int:
         _check("realesrgan", config.realesrgan, config.tool_dir, required=False),
         _check("realcugan", config.realcugan, config.tool_dir, required=False),
         _check("waifu2x", config.waifu2x, config.tool_dir, required=False),
-        _check("video2x", config.video2x, config.tool_dir, required=False),
     ]
 
     if config.gfpgan_command:

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "infra media metadata",
+  "type": "object",
+  "required": ["schema_version", "kind", "path", "name", "extension"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "kind": { "enum": ["image", "video", "unknown"] },
+    "path": { "type": "string" },
+    "name": { "type": "string" },
+    "extension": { "type": "string" },
+    "size": { "type": "integer" },
+    "mtime": { "type": "number" },
+    "ctime": { "type": "number" },
+    "sha256": { "type": "string" },
+    "metadata_available": { "type": "boolean" },
+    "error": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    },
+    "format": { "type": "string" },
+    "width": { "type": ["integer", "null"] },
+    "height": { "type": ["integer", "null"] },
+    "mode": { "type": "string" },
+    "has_alpha": { "type": "boolean" },
+    "is_animated": { "type": "boolean" },
+    "frames": { "type": "integer" },
+    "dpi": { "type": ["array", "number", "null"] },
+    "icc_profile": { "type": "integer" },
+    "exif": { "type": "object" },
+    "gps": { "type": ["object", "null"] },
+    "captured_at": { "type": ["string", "null"] },
+    "container": { "type": "string" },
+    "container_long": { "type": "string" },
+    "duration": { "type": ["number", "null"] },
+    "bit_rate": { "type": ["integer", "null"] },
+    "video_streams": { "type": "array" },
+    "audio_streams": { "type": "array" },
+    "subtitle_streams": { "type": "array" },
+    "chapters": { "type": "array" },
+    "fps": { "type": ["number", "null"] },
+    "video_codec": { "type": ["string", "null"] },
+    "hdr": { "type": "boolean" }
+  }
+}

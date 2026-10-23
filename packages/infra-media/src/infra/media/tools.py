@@ -10,15 +10,30 @@ from collections.abc import Sequence
 from pathlib import Path
 
 
+def _directory_executable(candidate: Path) -> Path | None:
+    names = [candidate.name]
+    if candidate.suffix.lower() != ".exe":
+        names.append(candidate.name + ".exe")
+    for name in names:
+        child = candidate / name
+        if child.is_file():
+            return child
+    return None
+
+
 def resolve_tool(value: str, tool_dir: str | Path) -> str:
-    """优先使用 tool_dir 下的文件，其次交给 PATH 查找。"""
+    """把配置值解析到 tool_dir 或原路径，未找到时保留 PATH 查询。"""
     raw = Path(value).expanduser()
     if raw.is_absolute():
         return str(raw)
     candidate = Path(tool_dir).expanduser() / raw
-    if candidate.exists():
+    if candidate.is_file():
         return str(candidate)
-    if raw.exists():
+    if candidate.is_dir():
+        executable = _directory_executable(candidate)
+        if executable is not None:
+            return str(executable)
+    if raw.is_file():
         return str(raw)
     return value
 

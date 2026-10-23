@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -28,6 +30,7 @@ class ImageOptions:
     recursive: bool = False
     gpu: str | None = None
     model: str | None = None
+    sharpen: float | None = None
     dry_run: bool = False
 
 
@@ -62,6 +65,8 @@ def build_image_command(
         raise ValueError("tile must be >= 0")
     if options.denoise is not None and options.denoise < 0:
         raise ValueError("denoise must be >= 0")
+    if options.sharpen is not None and options.sharpen < 0:
+        raise ValueError("sharpen must be >= 0")
     gpu = options.gpu or config.gpu
     if engine == "realesrgan":
         tool = ensure_tool(config.realesrgan, config.tool_dir, "realesrgan")
@@ -159,6 +164,48 @@ def _run_one(engine: str, source: Path, target: Path, options: ImageOptions, con
     run_command(build_image_command(engine, source, target, options, config), dry_run=options.dry_run)
 
 
+def sharpen_image(path: Path, options: ImageOptions, config: MediaConfig) -> None:
+    if options.sharpen is None or options.sharpen <= 0:
+        return
+    ffmpeg = ensure_tool(config.ffmpeg, config.tool_dir, "ffmpeg")
+    temporary = path.with_name(f".{path.stem}.sharpen{path.suffix}")
+    command = [
+        ffmpeg,
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        str(path),
+        "-vf",
+        f"unsharp=5:5:{options.sharpen}:5:5:0",
+        str(temporary),
+    ]
+    run_command(command, dry_run=options.dry_run)
+    if options.dry_run:
+        return
+    if not temporary.exists():
+        raise RuntimeError(f"sharpening did not produce output: {path}")
+    os.replace(temporary, path)
+
+
+def _sharpen_new_files(
+    root: Path,
+    started_ns: int,
+    options: ImageOptions,
+    config: MediaConfig,
+) -> None:
+    if options.sharpen is None or options.sharpen <= 0:
+        return
+    for path in root.rglob("*"):
+        if (
+            path.is_file()
+            and path.suffix.lower() in IMAGE_EXTS
+            and path.stat().st_mtime_ns >= started_ns
+        ):
+            sharpen_image(path, options, config)
+
+
 def _run_gfpgan_file(source: Path, target: Path, options: ImageOptions, config: MediaConfig) -> None:
     """GFPGAN 以目录为输入输出；单文件时用临时目录中转。"""
     if options.dry_run:
@@ -178,10 +225,12 @@ def _run_gfpgan_file(source: Path, target: Path, options: ImageOptions, config: 
         shutil.copy2(outputs[0], target)
 
 
-def run_images(options: ImageOptions, config: MediaConfig) -> None:
+def run_images(options: ImageOptions, config: MediaConfig) -> list[Path]:
     source = options.input
     if not source.exists():
         raise FileNotFoundError(source)
+    if options.sharpen is not None and options.sharpen < 0:
+        raise ValueError("sharpen must be >= 0")
     engine = resolve_engine(options.profile, options.engine, config)
 
     if source.is_file():
@@ -190,14 +239,19 @@ def run_images(options: ImageOptions, config: MediaConfig) -> None:
             target = options.output / f"{source.stem}_out.{options.format}"
         else:
             target = options.output
+        if target.resolve() == source.resolve():
+            raise ValueError("output must differ from input")
         if engine == "gfpgan":
             _run_gfpgan_file(source, target, options, config)
         else:
             _run_one(engine, source, target, options, config)
-        return
+        sharpen_image(target, options, config)
+        return [target]
 
     if not source.is_dir():
         raise NotADirectoryError(source)
+    if options.output.resolve() == source.resolve():
+        raise ValueError("output must differ from input")
 
     if options.recursive:
         files = [
@@ -206,8 +260,11 @@ def run_images(options: ImageOptions, config: MediaConfig) -> None:
             if path.is_file() and path.suffix.lower() in IMAGE_EXTS
         ]
         if not files:
+            if options.dry_run:
+                return []
             raise RuntimeError(f"没有找到图片：{source}")
         print(f"[media] {len(files)} 张图片")
+        outputs: list[Path] = []
         for index, path in enumerate(files, 1):
             relative = path.relative_to(source).with_suffix(f".{options.format}")
             target = options.output / relative
@@ -216,14 +273,27 @@ def run_images(options: ImageOptions, config: MediaConfig) -> None:
                 _run_gfpgan_file(path, target, options, config)
             else:
                 _run_one(engine, path, target, options, config)
-        return
+            sharpen_image(target, options, config)
+            outputs.append(target)
+        return outputs
 
     files = [path for path in source.iterdir() if path.is_file() and path.suffix.lower() in IMAGE_EXTS]
     if not files:
+        if options.dry_run:
+            return []
         raise RuntimeError(f"没有找到图片：{source}")
     options.output.mkdir(parents=True, exist_ok=True)
+    started = time.time_ns()
     if engine == "gfpgan":
         _run_one("gfpgan", source, options.output, options, config)
-        return
-    print(f"[media] 目录批量：{len(files)} 张图片")
-    _run_one(engine, source, options.output, options, config)
+    else:
+        print(f"[media] 目录批量：{len(files)} 张图片")
+        _run_one(engine, source, options.output, options, config)
+    _sharpen_new_files(options.output, started, options, config)
+    return [
+        path
+        for path in options.output.rglob("*")
+        if path.is_file()
+        and path.suffix.lower() in IMAGE_EXTS
+        and path.stat().st_mtime_ns >= started
+    ]

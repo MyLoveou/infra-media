@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "tools": {
+    "realesrgan": {
+      "version": "20220424",
+      "license": "BSD-3-Clause",
+      "homepage": "https://github.com/xinntao/Real-ESRGAN",
+      "destination": "realesrgan",
+      "assets": {
+        "windows-x64": {
+          "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip",
+          "sha256": "abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d",
+          "archive": "zip",
+          "executable": "realesrgan-ncnn-vulkan.exe"
+        },
+        "linux-x64": {
+          "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip",
+          "sha256": "",
+          "archive": "zip",
+          "executable": "realesrgan-ncnn-vulkan"
+        },
+        "macos-x64": {
+          "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-macos.zip",
+          "sha256": "",
+          "archive": "zip",
+          "executable": "realesrgan-ncnn-vulkan"
+        }
+      }
+    },
+    "realcugan": {
+      "version": "20220728",
+      "license": "MIT",
+      "homepage": "https://github.com/nihui/realcugan-ncnn-vulkan",
+      "destination": "realcugan",
+      "assets": {
+        "windows-x64": {
+          "url": "https://github.com/nihui/realcugan-ncnn-vulkan/releases/download/20220728/realcugan-ncnn-vulkan-20220728-windows.zip",
+          "sha256": "c6e08d46c11704b1e3a1ada9ddd591cb5005f52f132136c8633ba25def400e01",
+          "archive": "zip",
+          "executable": "realcugan-ncnn-vulkan.exe",
+          "strip_components": 1
+        },
+        "linux-x64": {
+          "url": "https://github.com/nihui/realcugan-ncnn-vulkan/releases/download/20220728/realcugan-ncnn-vulkan-20220728-ubuntu.zip",
+          "sha256": "",
+          "archive": "zip",
+          "executable": "realcugan-ncnn-vulkan",
+          "strip_components": 1
+        },
+        "macos-x64": {
+          "url": "https://github.com/nihui/realcugan-ncnn-vulkan/releases/download/20220728/realcugan-ncnn-vulkan-20220728-macos.zip",
+          "sha256": "",
+          "archive": "zip",
+          "executable": "realcugan-ncnn-vulkan",
+          "strip_components": 1
+        }
+      }
+    },
+    "waifu2x": {
+      "version": "20250915",
+      "license": "MIT",
+      "homepage": "https://github.com/nihui/waifu2x-ncnn-vulkan",
+      "destination": "waifu2x",
+      "assets": {
+        "windows-x64": {
+          "url": "https://github.com/nihui/waifu2x-ncnn-vulkan/releases/download/20250915/waifu2x-ncnn-vulkan-20250915-windows.zip",
+          "sha256": "7425be94b94e4c8f37a1e433ac0e0100c43790e2c37418f4b65d8235adfbdc87",
+          "archive": "zip",
+          "executable": "waifu2x-ncnn-vulkan.exe",
+          "strip_components": 1
+        },
+        "linux-x64": {
+          "url": "https://github.com/nihui/waifu2x-ncnn-vulkan/releases/download/20250915/waifu2x-ncnn-vulkan-20250915-linux.zip",
+          "sha256": "848e0fba55657d34da90b775b8139e9806dc754798b029f95e106ba8850a731f",
+          "archive": "zip",
+          "executable": "waifu2x-ncnn-vulkan",
+          "strip_components": 1
+        },
+        "macos-x64": {
+          "url": "https://github.com/nihui/waifu2x-ncnn-vulkan/releases/download/20250915/waifu2x-ncnn-vulkan-20250915-macos.zip",
+          "sha256": "a5b58b239eb3aa030db5464f6759637fe412d8c07891a4346ea57f708b514d42",
+          "archive": "zip",
+          "executable": "waifu2x-ncnn-vulkan",
+          "strip_components": 1
+        }
+      }
+    },
+    "ffmpeg": {
+      "version": "9.0.2",
+      "license": "LGPL/GPL (see build)",
+      "homepage": "https://ffmpeg.org",
+      "destination": "ffmpeg",
+      "default": false,
+      "assets": {
+        "windows-x64": {
+          "url": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+          "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",
+          "archive": "zip",
+          "strip_components": 2,
+          "executable": "ffmpeg.exe"
+        },
+        "linux-x64": {
+          "url": "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz",
+          "sha256": "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67",
+          "archive": "tar.xz",
+          "strip_components": 1,
+          "executable": "ffmpeg"
+        }
+      }
+    }
+  }
+}
