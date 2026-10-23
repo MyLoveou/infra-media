@@ -35,6 +35,8 @@ def build_video2x_command(
 ) -> list[str]:
     if options.processor not in PROCESSORS:
         raise ValueError(f"unknown video processor: {options.processor}")
+    if options.scale < 1:
+        raise ValueError("scale must be >= 1")
     tool = ensure_tool(config.video2x, config.tool_dir, "video2x")
     command = [
         tool,
@@ -66,6 +68,7 @@ def build_video2x_command(
 
 def _run_one(source: Path, target: Path, options: VideoOptions, config: MediaConfig) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
+    before = target.stat().st_mtime_ns if target.exists() else None
     try:
         run_command(
             build_video2x_command(source, target, options, config),
@@ -73,8 +76,9 @@ def _run_one(source: Path, target: Path, options: VideoOptions, config: MediaCon
         )
     except RuntimeError:
         # Video2X 6.4.0 在部分 Windows + NVIDIA 环境会在写完后以
-        # 0xC0000005 退出；只要输出文件已生成，就视为完成并提示。
-        if target.exists() and target.stat().st_size > 0:
+        # 0xC0000005 退出；只接受本次运行新生成的非空输出。
+        after = target.stat().st_mtime_ns if target.exists() else None
+        if after is not None and target.stat().st_size > 0 and after != before:
             print(f"[media] 警告：Video2X 退出码异常，但输出已生成：{target}")
             return
         raise

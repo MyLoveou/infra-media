@@ -56,6 +56,12 @@ def build_image_command(
     options: ImageOptions,
     config: MediaConfig,
 ) -> list[str]:
+    if options.scale < 1:
+        raise ValueError("scale must be >= 1")
+    if options.tile < 0:
+        raise ValueError("tile must be >= 0")
+    if options.denoise is not None and options.denoise < 0:
+        raise ValueError("denoise must be >= 0")
     gpu = options.gpu or config.gpu
     if engine == "realesrgan":
         tool = ensure_tool(config.realesrgan, config.tool_dir, "realesrgan")

@@ -14,14 +14,28 @@ from infra.media.images import ENGINES, PROFILES, ImageOptions, run_images
 from infra.media.video import PROCESSORS, VideoOptions, run_video
 
 
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be >= 1")
+    return number
+
+
+def _non_negative_int(value: str) -> int:
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be >= 0")
+    return number
+
+
 def _add_image_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--input", required=True, type=Path, help="图片文件或目录")
     parser.add_argument("--output", required=True, type=Path, help="输出文件或目录")
     parser.add_argument("--profile", choices=PROFILES, default="anime", help="内容类型")
     parser.add_argument("--engine", choices=ENGINES, default="auto", help="超分引擎")
-    parser.add_argument("--scale", type=int, default=2, help="放大倍数")
-    parser.add_argument("--denoise", type=int, help="降噪等级")
-    parser.add_argument("--tile", type=int, default=0, help="tile 大小，0 为自动")
+    parser.add_argument("--scale", type=_positive_int, default=2, help="放大倍数")
+    parser.add_argument("--denoise", type=_non_negative_int, help="降噪等级")
+    parser.add_argument("--tile", type=_non_negative_int, default=0, help="tile 大小，0 为自动")
     parser.add_argument("--format", default="png", choices=["png", "jpg", "webp"])
     parser.add_argument("--recursive", action="store_true", help="递归处理子目录")
     parser.add_argument("--gpu", help="GPU id，默认读取配置")
@@ -36,7 +50,7 @@ def _add_video_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--profile", choices=("anime", "general"), default="anime")
     parser.add_argument("--model", help="Video2X 模型名")
     parser.add_argument("--shader", help="libplacebo GLSL shader 路径")
-    parser.add_argument("--scale", type=int, default=2)
+    parser.add_argument("--scale", type=_positive_int, default=2)
     parser.add_argument("--gpu", help="GPU id，默认读取配置")
     parser.add_argument("--extra-arg", action="append", default=[], help="透传给 Video2X 的参数")
     parser.add_argument("--recursive", action="store_true")
@@ -65,9 +79,9 @@ def build_parser() -> argparse.ArgumentParser:
     frames.add_argument("--output", required=True, type=Path)
     frames.add_argument("--profile", choices=PROFILES, default="face")
     frames.add_argument("--engine", choices=ENGINES, default="auto")
-    frames.add_argument("--scale", type=int, default=2)
-    frames.add_argument("--denoise", type=int)
-    frames.add_argument("--tile", type=int, default=0)
+    frames.add_argument("--scale", type=_positive_int, default=2)
+    frames.add_argument("--denoise", type=_non_negative_int)
+    frames.add_argument("--tile", type=_non_negative_int, default=0)
     frames.add_argument("--gpu")
     frames.add_argument("--workdir", type=Path)
     frames.add_argument("--keep-workdir", action="store_true")
