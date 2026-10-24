@@ -9,7 +9,7 @@
 基础版（OpenCV fallback）：
 
 ```powershell
-.\install-infra.ps1 -Feature watermark -Version v0.2.0
+.\install-infra.ps1 -Feature watermark -Version v0.2.1
 ```
 
 或源码安装：
