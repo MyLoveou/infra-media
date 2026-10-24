@@ -27,6 +27,7 @@ class ProcessOptions:
     model: str = "lama"
     device: str = "auto"
     model_dir: Path | None = None
+    onnx_model: Path | None = None
     force: bool = False
     sidecar: bool = True
 
@@ -92,6 +93,7 @@ def remove_watermark(
         model=process_options.model,
         device=process_options.device,
         model_dir=process_options.model_dir,
+        onnx_model=process_options.onnx_model,
     )
     inpainted = backend.inpaint(image, mask)
     if inpainted.size != image.size:
@@ -113,6 +115,7 @@ def remove_watermark(
                 "dilate": mask_options.dilate,
                 "backend": backend.name,
                 "model": process_options.model,
+                "onnx_model": str(process_options.onnx_model) if process_options.onnx_model else None,
                 "device": process_options.device,
                 "elapsed": elapsed,
             },

@@ -44,11 +44,12 @@ def _add_backend_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--backend",
         default="auto",
-        help="auto, opencv, iopaint, or iopaint:<model>",
+        help="auto, opencv, iopaint:<model>, or lama-onnx",
     )
     parser.add_argument("--model", default="lama", help="IOPaint model, default lama")
     parser.add_argument("--device", default="auto", help="auto, cpu, cuda, or mps")
-    parser.add_argument("--model-dir", type=Path, help="IOPaint model cache directory")
+    parser.add_argument("--model-dir", type=Path, help="model directory for IOPaint / LaMa ONNX")
+    parser.add_argument("--onnx-model", type=Path, help="path to lama_fp32.onnx")
 
 
 def _add_output_args(parser: argparse.ArgumentParser) -> None:
@@ -99,6 +100,7 @@ def _process_options(args: argparse.Namespace) -> ProcessOptions:
         model=args.model,
         device=args.device,
         model_dir=args.model_dir,
+        onnx_model=args.onnx_model,
         force=args.force,
         sidecar=not args.no_sidecar,
     )
