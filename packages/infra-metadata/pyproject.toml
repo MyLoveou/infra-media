@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "myloveou-infra-metadata"
-version = "0.1.5"
+version = "0.1.6"
 description = "infra 资源元数据：图片 EXIF / 视频流信息统一探测与批量扫描"
 requires-python = ">=3.11"
 dependencies = [
-    "myloveou-infra-core==0.1.5",
+    "myloveou-infra-core==0.1.6",
     "Pillow>=10.0",
 ]
 
