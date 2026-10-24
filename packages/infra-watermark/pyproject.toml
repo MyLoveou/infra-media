@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "myloveou-infra-watermark"
-version = "0.4.1"
+version = "0.4.2"
 description = "Image watermark removal with explicit masks, OpenCV fallback, and optional IOPaint backends."
 requires-python = ">=3.11"
 dependencies = [
