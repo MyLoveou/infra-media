@@ -10,6 +10,7 @@ from pathlib import Path
 
 from infra.core.config import Settings
 from infra.media.bootstrap import run_bootstrap
+from infra.media.convert import BACKENDS, ConvertOptions, run_convert
 from infra.media.doctor import run_doctor
 from infra.media.images import ENGINES, PROFILES, ImageOptions, run_images
 from infra.media.sidecar import write_sidecar
@@ -54,7 +55,7 @@ def _add_image_args(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m infra.media",
-        description="Image upscaling, restoration, sharpening, and tool bootstrap.",
+        description="Image upscaling, restoration, sharpening, format conversion, and tool bootstrap.",
     )
     parser.add_argument("--config", type=Path, help="config file, defaults to INFRA_CONFIG or config/config.toml")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -75,6 +76,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     images = sub.add_parser("images", help="batch image upscaling")
     _add_image_args(images)
+
+    convert = sub.add_parser("convert", help="convert image formats with ffmpeg or ImageMagick")
+    convert.add_argument("--input", required=True, type=Path, help="input file or directory")
+    convert.add_argument("--output", required=True, type=Path, help="output file or directory")
+    convert.add_argument("--to", dest="format", help="target format, e.g. webp / avif / jpg")
+    convert.add_argument("--quality", type=int, default=85, help="1-100, applies to lossy formats")
+    convert.add_argument("--backend", choices=BACKENDS, default="auto")
+    convert.add_argument("--recursive", action="store_true", help="process subdirectories")
+    convert.add_argument("--force", action="store_true", help="overwrite existing outputs")
+    convert.add_argument("--strip", action="store_true", help="drop metadata")
+    convert.add_argument("--dry-run", action="store_true")
 
     repair = sub.add_parser("repair", help="AI-assisted image repair")
     repair.add_argument("--input", required=True, type=Path)
@@ -133,6 +145,24 @@ def main(argv: list[str] | None = None) -> int:
             )
         if args.command == "doctor":
             return run_doctor(config, strict=args.strict)
+        if args.command == "convert":
+            outputs = run_convert(
+                ConvertOptions(
+                    input=args.input,
+                    output=args.output,
+                    format=args.format or "",
+                    quality=args.quality,
+                    backend=args.backend,
+                    recursive=args.recursive,
+                    force=args.force,
+                    strip=args.strip,
+                    dry_run=args.dry_run,
+                ),
+                config,
+            )
+            if not args.dry_run:
+                print(f"[media] 已转换 {len(outputs)} 张")
+            return 0
         if args.command == "repair":
             profile = "face" if args.profile == "old-photo" else args.profile
             sharpen = args.sharpen
