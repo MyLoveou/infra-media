@@ -8,7 +8,7 @@ version = "0.5.0"
 description = "infra 图片放大 / 修复 / 锐化 CLI，调用本地超分工具。"
 requires-python = ">=3.11"
 dependencies = [
-    "myloveou-infra-core==0.5.0",
+    "myloveou-infra-core~=0.5.0",
 ]
 
 [project.scripts]
